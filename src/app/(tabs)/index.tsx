@@ -206,31 +206,101 @@ export default function DashboardScreen() {
             </View>
           </Animated.View>
 
+          {/* Getting Started Guide - Show only when no transactions */}
+          {transactions.length === 0 && (
+            <Animated.View
+              entering={FadeInDown.delay(700).duration(500)}
+              className="mx-5 mt-6"
+            >
+              <Text className="text-white text-lg font-semibold mb-3">Getting Started</Text>
+              <View className="bg-[#1A1F2E] rounded-2xl p-4">
+                <Text className="text-gray-400 mb-4">
+                  Welcome to POSBook! Here's how to use the app:
+                </Text>
+
+                {/* Step 1 */}
+                <View className="flex-row mb-4">
+                  <View className="w-8 h-8 rounded-full bg-[#10B981] items-center justify-center mr-3">
+                    <Text className="text-white font-bold">1</Text>
+                  </View>
+                  <View className="flex-1">
+                    <Text className="text-white font-medium">Record Transactions</Text>
+                    <Text className="text-gray-400 text-sm mt-1">
+                      Use the Quick Actions above to log withdrawals, deposits, transfers and bill payments as customers come
+                    </Text>
+                  </View>
+                </View>
+
+                {/* Step 2 */}
+                <View className="flex-row mb-4">
+                  <View className="w-8 h-8 rounded-full bg-[#3B82F6] items-center justify-center mr-3">
+                    <Text className="text-white font-bold">2</Text>
+                  </View>
+                  <View className="flex-1">
+                    <Text className="text-white font-medium">Reload Float When Low</Text>
+                    <Text className="text-gray-400 text-sm mt-1">
+                      Tap "Reload" on your float card when running low. Record every reload for accurate tracking
+                    </Text>
+                  </View>
+                </View>
+
+                {/* Step 3 */}
+                <View className="flex-row mb-4">
+                  <View className="w-8 h-8 rounded-full bg-[#8B5CF6] items-center justify-center mr-3">
+                    <Text className="text-white font-bold">3</Text>
+                  </View>
+                  <View className="flex-1">
+                    <Text className="text-white font-medium">Reconcile Daily</Text>
+                    <Text className="text-gray-400 text-sm mt-1">
+                      Go to Reconcile tab at end of day. Close your day and verify your actual cash matches expected balance
+                    </Text>
+                  </View>
+                </View>
+
+                {/* Step 4 */}
+                <View className="flex-row">
+                  <View className="w-8 h-8 rounded-full bg-[#F59E0B] items-center justify-center mr-3">
+                    <Text className="text-white font-bold">4</Text>
+                  </View>
+                  <View className="flex-1">
+                    <Text className="text-white font-medium">Track Your Earnings</Text>
+                    <Text className="text-gray-400 text-sm mt-1">
+                      Your fees are tracked automatically. Watch your daily earnings grow and hit your targets!
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            </Animated.View>
+          )}
+
           {/* Recent Transactions */}
           <Animated.View
-            entering={FadeInDown.delay(700).duration(500)}
+            entering={FadeInDown.delay(transactions.length === 0 ? 800 : 700).duration(500)}
             className="mt-6 px-5 pb-8"
           >
             <View className="flex-row items-center justify-between mb-3">
               <Text className="text-white text-lg font-semibold">Recent Transactions</Text>
-              <Pressable
-                onPress={() => router.push('/(tabs)/transactions')}
-                className="flex-row items-center"
-              >
-                <Text className="text-[#3B82F6] text-sm mr-1">See All</Text>
-                <ChevronRight size={16} color="#3B82F6" />
-              </Pressable>
+              {recentTransactions.length > 0 && (
+                <Pressable
+                  onPress={() => router.push('/(tabs)/transactions')}
+                  className="flex-row items-center"
+                >
+                  <Text className="text-[#3B82F6] text-sm mr-1">See All</Text>
+                  <ChevronRight size={16} color="#3B82F6" />
+                </Pressable>
+              )}
             </View>
 
             {recentTransactions.length === 0 ? (
               <View className="bg-[#1A1F2E] rounded-2xl p-8 items-center">
                 <Wallet size={40} color="#6B7280" />
-                <Text className="text-gray-400 mt-3">No transactions yet today</Text>
+                <Text className="text-gray-400 mt-3 text-center">No transactions yet today</Text>
+                <Text className="text-gray-500 text-sm mt-1 text-center">Tap a Quick Action above to get started</Text>
                 <Pressable
                   onPress={() => router.push({ pathname: '/new-transaction', params: { type: 'withdrawal' } })}
                   className="mt-4 bg-[#10B981] px-6 py-3 rounded-full"
                 >
-                  <Text className="text-white font-semibold">Add First Transaction</Text>
+                  <Text className="text-white font-semibold">Record First Transaction</Text>
                 </Pressable>
               </View>
             ) : (
