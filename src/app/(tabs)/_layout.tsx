@@ -93,11 +93,6 @@ export default function TabLayout() {
           ),
         }}
       />
-      {/* Hide old Ajo files from tabs */}
-      <Tabs.Screen name="two" options={{ href: null }} />
-      <Tabs.Screen name="groups" options={{ href: null }} />
-      <Tabs.Screen name="activity" options={{ href: null }} />
-      <Tabs.Screen name="profile" options={{ href: null }} />
     </Tabs>
   );
 }
