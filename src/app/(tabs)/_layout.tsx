@@ -1,13 +1,13 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
-import { Home, Users, Activity, User } from 'lucide-react-native';
+import { Home, Receipt, Wallet, ClipboardCheck } from 'lucide-react-native';
 import { View } from 'react-native';
 
 export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: '#10B981',
+        tabBarActiveTintColor: '#3B82F6',
         tabBarInactiveTintColor: '#6B7280',
         tabBarStyle: {
           backgroundColor: '#0A0F1C',
@@ -28,11 +28,11 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Home',
+          title: 'Dashboard',
           tabBarIcon: ({ color, focused }) => (
             <View
               style={{
-                backgroundColor: focused ? '#10B98120' : 'transparent',
+                backgroundColor: focused ? '#3B82F620' : 'transparent',
                 borderRadius: 12,
                 padding: 8,
               }}
@@ -43,63 +43,61 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="groups"
+        name="transactions"
         options={{
-          title: 'Groups',
+          title: 'Transactions',
           tabBarIcon: ({ color, focused }) => (
             <View
               style={{
-                backgroundColor: focused ? '#10B98120' : 'transparent',
+                backgroundColor: focused ? '#3B82F620' : 'transparent',
                 borderRadius: 12,
                 padding: 8,
               }}
             >
-              <Users size={22} color={color} />
+              <Receipt size={22} color={color} />
             </View>
           ),
         }}
       />
       <Tabs.Screen
-        name="activity"
+        name="float"
         options={{
-          title: 'Activity',
+          title: 'Float',
           tabBarIcon: ({ color, focused }) => (
             <View
               style={{
-                backgroundColor: focused ? '#10B98120' : 'transparent',
+                backgroundColor: focused ? '#3B82F620' : 'transparent',
                 borderRadius: 12,
                 padding: 8,
               }}
             >
-              <Activity size={22} color={color} />
+              <Wallet size={22} color={color} />
             </View>
           ),
         }}
       />
       <Tabs.Screen
-        name="profile"
+        name="reconcile"
         options={{
-          title: 'Profile',
+          title: 'Reconcile',
           tabBarIcon: ({ color, focused }) => (
             <View
               style={{
-                backgroundColor: focused ? '#10B98120' : 'transparent',
+                backgroundColor: focused ? '#3B82F620' : 'transparent',
                 borderRadius: 12,
                 padding: 8,
               }}
             >
-              <User size={22} color={color} />
+              <ClipboardCheck size={22} color={color} />
             </View>
           ),
         }}
       />
-      {/* Hide the two.tsx file from tabs */}
-      <Tabs.Screen
-        name="two"
-        options={{
-          href: null,
-        }}
-      />
+      {/* Hide old Ajo files from tabs */}
+      <Tabs.Screen name="two" options={{ href: null }} />
+      <Tabs.Screen name="groups" options={{ href: null }} />
+      <Tabs.Screen name="activity" options={{ href: null }} />
+      <Tabs.Screen name="profile" options={{ href: null }} />
     </Tabs>
   );
 }

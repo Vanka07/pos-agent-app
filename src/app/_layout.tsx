@@ -2,12 +2,11 @@ import { DarkTheme, ThemeProvider } from '@react-navigation/native';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useColorScheme } from '@/lib/useColorScheme';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { useEffect, useState } from 'react';
-import { useAjoStore } from '@/lib/store';
+import { usePOSStore } from '@/lib/pos-store';
 
 export const unstable_settings = {
   initialRouteName: 'onboarding',
@@ -19,20 +18,20 @@ SplashScreen.preventAutoHideAsync();
 const queryClient = new QueryClient();
 
 // Custom dark theme for the app
-const AjoDarkTheme = {
+const POSDarkTheme = {
   ...DarkTheme,
   colors: {
     ...DarkTheme.colors,
     background: '#0A0F1C',
     card: '#1A1F2E',
-    primary: '#10B981',
+    primary: '#3B82F6',
   },
 };
 
 function useProtectedRoute() {
   const router = useRouter();
   const segments = useSegments();
-  const hasCompletedOnboarding = useAjoStore((s) => s.hasCompletedOnboarding);
+  const hasCompletedOnboarding = usePOSStore((s) => s.hasCompletedOnboarding);
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
@@ -69,7 +68,7 @@ function RootLayoutNav() {
   }
 
   return (
-    <ThemeProvider value={AjoDarkTheme}>
+    <ThemeProvider value={POSDarkTheme}>
       <Stack
         screenOptions={{
           headerShown: false,
@@ -80,16 +79,23 @@ function RootLayoutNav() {
         <Stack.Screen name="setup-profile" />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen
-          name="group/[id]"
-          options={{
-            animation: 'slide_from_right',
-          }}
-        />
-        <Stack.Screen
-          name="create-group"
+          name="new-transaction"
           options={{
             presentation: 'modal',
             animation: 'slide_from_bottom',
+          }}
+        />
+        <Stack.Screen
+          name="reload-float"
+          options={{
+            presentation: 'modal',
+            animation: 'slide_from_bottom',
+          }}
+        />
+        <Stack.Screen
+          name="transaction/[id]"
+          options={{
+            animation: 'slide_from_right',
           }}
         />
         <Stack.Screen name="modal" options={{ presentation: 'modal' }} />

@@ -2,12 +2,10 @@ import { View, Text, Pressable, Dimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Users, TrendingUp, Shield, ChevronRight } from 'lucide-react-native';
-import Animated, { FadeInDown, FadeInUp, useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
+import { Wallet, TrendingUp, MapPin, ChevronRight } from 'lucide-react-native';
+import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { useState } from 'react';
 import { cn } from '@/lib/cn';
-
-const { width } = Dimensions.get('window');
 
 interface OnboardingSlide {
   icon: React.ReactNode;
@@ -18,22 +16,22 @@ interface OnboardingSlide {
 
 const slides: OnboardingSlide[] = [
   {
-    icon: <Users size={64} color="#10B981" />,
-    title: 'Save Together',
-    description: 'Join trusted friends and family in rotating savings groups. The traditional Ajo system, now digital.',
+    icon: <Wallet size={64} color="#3B82F6" />,
+    title: 'Track Every Transaction',
+    description: 'Log withdrawals, deposits, transfers, and bill payments. Keep accurate records of all your POS transactions.',
+    color: '#3B82F6',
+  },
+  {
+    icon: <TrendingUp size={64} color="#10B981" />,
+    title: 'Manage Your Float',
+    description: 'Monitor your float balance in real-time. Get alerts when running low and track all your reloads.',
     color: '#10B981',
   },
   {
-    icon: <TrendingUp size={64} color="#F59E0B" />,
-    title: 'Grow Your Money',
-    description: 'Contribute regularly and receive lump sum payouts when it\'s your turn. No interest, no fees.',
+    icon: <MapPin size={64} color="#F59E0B" />,
+    title: 'Daily Reconciliation',
+    description: 'Close each day with confidence. Track your earnings, spot discrepancies, and keep your books balanced.',
     color: '#F59E0B',
-  },
-  {
-    icon: <Shield size={64} color="#8B5CF6" />,
-    title: 'Track Everything',
-    description: 'See who has paid, upcoming payouts, and your complete savings history all in one place.',
-    color: '#8B5CF6',
   },
 ];
 

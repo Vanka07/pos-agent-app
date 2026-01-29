@@ -1,78 +1,92 @@
-# Ajo - Digital Rotating Savings App
+# POSBook - POS Agent Banking Management App
 
-A modern mobile app for managing traditional Nigerian Ajo/Esusu rotating savings groups.
+A mobile app for Nigerian POS agents to track transactions, manage float, and reconcile daily earnings.
 
-## What is Ajo?
+## What is POSBook?
 
-Ajo (also known as Esusu) is a traditional rotating savings system where a group of people contribute a fixed amount regularly, and one member collects the entire pool in rotation. This app digitizes and modernizes this trusted system.
+Nigeria has over 1 million POS agents providing essential banking services in communities across the country. POSBook helps these agents:
+- Track every transaction (withdrawals, deposits, transfers, bills)
+- Manage float balance and get low balance alerts
+- Reconcile daily earnings and spot discrepancies
+- Keep accurate records for business growth
 
-## New User Journey (End-to-End)
+## New User Journey
 
 ### 1. Download & Open App
-When a new user downloads and opens the app for the first time:
+When a new POS agent downloads and opens the app:
 
 ### 2. Onboarding (3 slides)
-- **Slide 1: "Save Together"** - Learn about group savings
-- **Slide 2: "Grow Your Money"** - Understand how contributions and payouts work
-- **Slide 3: "Track Everything"** - See the tracking features
-- User can skip or tap "Next" through slides
+- **Slide 1: "Track Every Transaction"** - Log all POS transactions
+- **Slide 2: "Manage Your Float"** - Monitor balance in real-time
+- **Slide 3: "Daily Reconciliation"** - Close each day with confidence
 
 ### 3. Profile Setup
 - Enter your name
-- Enter your phone number (+234)
-- Tap "Continue" to create account
+- Enter business name (optional)
+- Enter phone number (+234)
+- Enter location (e.g., Ikeja, Lagos)
+- Set initial float balance (optional)
 
-### 4. Home Dashboard (Empty State)
-- Welcome message with your name
-- Total savings: ₦0
-- No groups yet - prompt to create first group
-
-### 5. Create First Ajo Group
-- Tap "+" button on Groups tab
-- **Step 1:** Name your group, add description, pick color
-- **Step 2:** Set contribution amount (e.g., ₦50,000) and frequency (weekly/monthly)
-- **Step 3:** Add members (yourself + at least 1 other person)
-- Preview pool amount and create group
-
-### 6. Manage Your Group
-- View group details (pool amount, cycle, next payout)
-- **Overview tab:** See payout rotation schedule
-- **Members tab:** View members, invite new ones
-- **Contributions tab:** Track who has paid
-
-### 7. Track Payments
-- When a member pays, tap their name in Contributions tab
-- Confirm payment to mark as "Paid"
-- Activity feed updates automatically
+### 4. Dashboard
+- View float balance with reload button
+- Cash on hand and today's earnings
+- Daily target progress bar
+- Quick action buttons (Withdrawal, Deposit, Transfer, Bills)
+- Today's transaction summary
+- Recent transactions list
 
 ## Features
 
-### Home Dashboard
-- View total savings and amount received
-- Quick stats: active groups, upcoming payouts
-- Recent activity feed
-- Horizontal scroll of group cards
+### Dashboard
+- Float balance card with low balance warning
+- Cash on hand tracking
+- Today's earnings display
+- Daily target progress (customizable)
+- Quick action buttons for common transactions
+- Today's summary (withdrawals, deposits, others count)
+- Recent transactions with tap to view details
 
-### Groups Management
-- View all savings groups with search and filter
-- Create new groups with customizable settings
-- Track contribution cycles and payout schedules
-- See pool amounts and member counts
+### Transactions
+- Full transaction history
+- Search by reference or customer
+- Filter by type (all, withdrawal, deposit, transfer, bills, airtime)
+- Grouped by date (Today, Yesterday, etc.)
+- Tap any transaction for full details
 
-### Group Details
-- Overview tab: Payout rotation schedule
-- Members tab: View all members, invite new ones
-- Contributions tab: Track paid/pending contributions (tap to mark as paid)
+### Float Management
+- Current float balance with status indicator
+- Low/Critical float warnings
+- Cash on hand tracking
+- Total balance overview
+- Float reload history
+- Quick actions (Reload Float, Reconcile Day)
 
-### Activity History
-- Full transaction log
-- Filter by type (contributions, payouts, joins)
-- Grouped by date
+### Reload Float
+- Select reload source (Bank Deposit, Transfer, Cash, Agent)
+- Enter amount (minimum ₦1,000)
+- Preview new balance
+- Add source name and notes (optional)
 
-### Profile
-- Account settings
-- Notification preferences
-- View savings stats
+### New Transaction
+- Select transaction type with visual icons
+- Enter amount with real-time fee calculation
+- Balance validation (prevent insufficient float)
+- Add customer details (optional)
+- Success confirmation with balance impact
+
+### Daily Reconciliation
+- Today's reconciliation status card
+- Start Day / Close Day workflow
+- Today's breakdown (withdrawals, deposits, success rate)
+- Close day with actual closing balance
+- Discrepancy detection
+- Past reconciliation history
+
+### Transaction Details
+- Full transaction information
+- Copy reference and phone number
+- Balance impact explanation
+- Status display (Successful, Failed, Pending)
 
 ## Tech Stack
 
@@ -82,6 +96,7 @@ When a new user downloads and opens the app for the first time:
 - Zustand for state management (persisted to AsyncStorage)
 - React Native Reanimated for animations
 - Expo Router for navigation
+- Expo Haptics for feedback
 
 ## App Structure
 
@@ -89,26 +104,38 @@ When a new user downloads and opens the app for the first time:
 src/
 ├── app/
 │   ├── (tabs)/
-│   │   ├── _layout.tsx     # Tab navigation
-│   │   ├── index.tsx       # Home screen
-│   │   ├── groups.tsx      # Groups list
-│   │   ├── activity.tsx    # Activity history
-│   │   └── profile.tsx     # User profile
-│   ├── group/
-│   │   └── [id].tsx        # Group detail screen
-│   ├── onboarding.tsx      # Onboarding slides (new users)
-│   ├── setup-profile.tsx   # Profile setup (new users)
-│   ├── create-group.tsx    # Create group modal
-│   └── _layout.tsx         # Root layout with auth check
+│   │   ├── _layout.tsx        # Tab navigation
+│   │   ├── index.tsx          # Dashboard
+│   │   ├── transactions.tsx   # Transaction history
+│   │   ├── float.tsx          # Float management
+│   │   └── reconcile.tsx      # Daily reconciliation
+│   ├── transaction/
+│   │   └── [id].tsx           # Transaction detail
+│   ├── onboarding.tsx         # Onboarding slides
+│   ├── setup-profile.tsx      # Profile setup
+│   ├── new-transaction.tsx    # New transaction modal
+│   ├── reload-float.tsx       # Reload float modal
+│   └── _layout.tsx            # Root layout with auth check
 ├── lib/
-│   ├── store.ts            # Zustand store + types
-│   └── cn.ts               # className utility
+│   ├── pos-store.ts           # Zustand store + types
+│   └── cn.ts                  # className utility
 └── components/
 ```
 
 ## Color Scheme
 
-- Primary: #10B981 (Emerald green)
+- Primary: #3B82F6 (Blue)
+- Success: #10B981 (Green)
+- Warning: #F59E0B (Amber)
+- Error: #EF4444 (Red)
 - Background: #0A0F1C (Dark navy)
 - Card: #1A1F2E (Lighter navy)
-- Accent colors: Amber (#F59E0B), Purple (#8B5CF6), Blue (#3B82F6)
+- Accent: #8B5CF6 (Purple)
+
+## Transaction Types & Colors
+
+- Withdrawal: #10B981 (Green) - Customer gets cash
+- Deposit: #3B82F6 (Blue) - Agent receives cash
+- Transfer: #8B5CF6 (Purple) - Electronic transfer
+- Bills: #F59E0B (Amber) - Bill payments
+- Airtime: #EC4899 (Pink) - Mobile top-up
