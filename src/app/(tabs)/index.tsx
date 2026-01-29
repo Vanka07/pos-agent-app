@@ -9,9 +9,9 @@ import { cn } from '@/lib/cn';
 
 export default function HomeScreen() {
   const router = useRouter();
-  const userName = useAjoStore((s) => s.user.name);
-  const totalSaved = useAjoStore((s) => s.user.totalSaved);
-  const totalReceived = useAjoStore((s) => s.user.totalReceived);
+  const userName = useAjoStore((s) => s.user?.name ?? 'User');
+  const totalSaved = useAjoStore((s) => s.user?.totalSaved ?? 0);
+  const totalReceived = useAjoStore((s) => s.user?.totalReceived ?? 0);
   const groups = useAjoStore((s) => s.groups);
   const activities = useAjoStore((s) => s.activities);
 

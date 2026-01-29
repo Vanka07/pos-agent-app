@@ -39,7 +39,7 @@ export default function CreateGroupScreen() {
   const [frequency, setFrequency] = useState<Frequency>('weekly');
   const [selectedColor, setSelectedColor] = useState(COLORS[0]);
   const [members, setMembers] = useState<Member[]>([
-    { id: 'u1', name: currentUser.name, phone: currentUser.phone, isAdmin: true },
+    { id: 'u1', name: currentUser?.name ?? '', phone: currentUser?.phone ?? '', isAdmin: true },
   ]);
   const [newMemberName, setNewMemberName] = useState('');
   const [newMemberPhone, setNewMemberPhone] = useState('');

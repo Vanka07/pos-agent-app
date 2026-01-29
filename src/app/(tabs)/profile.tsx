@@ -98,12 +98,12 @@ export default function ProfileScreen() {
               <View className="flex-row items-center">
                 <View className="w-20 h-20 rounded-full bg-[#10B981]/30 items-center justify-center mr-4">
                   <Text className="text-[#10B981] text-3xl font-bold">
-                    {user.name.charAt(0)}
+                    {user?.name?.charAt(0) ?? 'U'}
                   </Text>
                 </View>
                 <View className="flex-1">
-                  <Text className="text-white text-xl font-bold">{user.name}</Text>
-                  <Text className="text-gray-400 text-sm mt-1">{user.phone}</Text>
+                  <Text className="text-white text-xl font-bold">{user?.name ?? 'User'}</Text>
+                  <Text className="text-gray-400 text-sm mt-1">{user?.phone ?? ''}</Text>
                   <View className="flex-row items-center mt-2">
                     <View className="bg-[#10B981]/20 px-3 py-1 rounded-full">
                       <Text className="text-[#10B981] text-xs font-medium">Verified</Text>
@@ -123,12 +123,12 @@ export default function ProfileScreen() {
                 </View>
                 <View className="w-px bg-white/10" />
                 <View className="flex-1 items-center">
-                  <Text className="text-white text-2xl font-bold">{formatNaira(user.totalSaved)}</Text>
+                  <Text className="text-white text-2xl font-bold">{formatNaira(user?.totalSaved ?? 0)}</Text>
                   <Text className="text-gray-400 text-xs mt-1">Saved</Text>
                 </View>
                 <View className="w-px bg-white/10" />
                 <View className="flex-1 items-center">
-                  <Text className="text-white text-2xl font-bold">{formatNaira(user.totalReceived)}</Text>
+                  <Text className="text-white text-2xl font-bold">{formatNaira(user?.totalReceived ?? 0)}</Text>
                   <Text className="text-gray-400 text-xs mt-1">Received</Text>
                 </View>
               </View>

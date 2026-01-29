@@ -1,14 +1,16 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
+import { DarkTheme, ThemeProvider } from '@react-navigation/native';
+import { Stack, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from '@/lib/useColorScheme';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
+import { useEffect, useState } from 'react';
+import { useAjoStore } from '@/lib/store';
 
 export const unstable_settings = {
-  initialRouteName: '(tabs)',
+  initialRouteName: 'onboarding',
 };
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
@@ -27,7 +29,45 @@ const AjoDarkTheme = {
   },
 };
 
-function RootLayoutNav({ colorScheme }: { colorScheme: 'light' | 'dark' | null | undefined }) {
+function useProtectedRoute() {
+  const router = useRouter();
+  const segments = useSegments();
+  const hasCompletedOnboarding = useAjoStore((s) => s.hasCompletedOnboarding);
+  const [isReady, setIsReady] = useState(false);
+
+  useEffect(() => {
+    // Small delay to ensure store is hydrated from AsyncStorage
+    const timer = setTimeout(() => {
+      setIsReady(true);
+      SplashScreen.hideAsync();
+    }, 100);
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!isReady) return;
+
+    const inAuthGroup = segments[0] === 'onboarding' || segments[0] === 'setup-profile';
+
+    if (!hasCompletedOnboarding && !inAuthGroup) {
+      // User hasn't completed onboarding, redirect to onboarding
+      router.replace('/onboarding');
+    } else if (hasCompletedOnboarding && inAuthGroup) {
+      // User has completed onboarding but is on auth screen, redirect to home
+      router.replace('/(tabs)');
+    }
+  }, [hasCompletedOnboarding, segments, isReady]);
+
+  return isReady;
+}
+
+function RootLayoutNav() {
+  const isReady = useProtectedRoute();
+
+  if (!isReady) {
+    return null;
+  }
+
   return (
     <ThemeProvider value={AjoDarkTheme}>
       <Stack
@@ -36,6 +76,8 @@ function RootLayoutNav({ colorScheme }: { colorScheme: 'light' | 'dark' | null |
           contentStyle: { backgroundColor: '#0A0F1C' },
         }}
       >
+        <Stack.Screen name="onboarding" />
+        <Stack.Screen name="setup-profile" />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen
           name="group/[id]"
@@ -57,14 +99,12 @@ function RootLayoutNav({ colorScheme }: { colorScheme: 'light' | 'dark' | null |
 }
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
-
   return (
     <QueryClientProvider client={queryClient}>
       <GestureHandlerRootView style={{ flex: 1 }}>
         <KeyboardProvider>
           <StatusBar style="light" />
-          <RootLayoutNav colorScheme={colorScheme} />
+          <RootLayoutNav />
         </KeyboardProvider>
       </GestureHandlerRootView>
     </QueryClientProvider>

@@ -69,11 +69,15 @@ export interface User {
 }
 
 interface AjoStore {
-  user: User;
+  // Onboarding state
+  hasCompletedOnboarding: boolean;
+
+  user: User | null;
   groups: AjoGroup[];
   activities: Activity[];
 
   // Actions
+  completeOnboarding: (user: User) => void;
   setUser: (user: User) => void;
   addGroup: (group: AjoGroup) => void;
   updateGroup: (groupId: string, updates: Partial<AjoGroup>) => void;
@@ -84,139 +88,30 @@ interface AjoStore {
   updateContribution: (groupId: string, contributionId: string, updates: Partial<Contribution>) => void;
   addPayout: (groupId: string, payout: Payout) => void;
   addActivity: (activity: Activity) => void;
+  resetStore: () => void;
 }
 
 // Generate unique IDs
 const generateId = () => Math.random().toString(36).substring(2, 15);
 
-// Mock data for initial state
-const mockMembers: Member[] = [
-  { id: '1', name: 'Chioma Okonkwo', phone: '+234 803 123 4567', isAdmin: true },
-  { id: '2', name: 'Emeka Nnamdi', phone: '+234 805 234 5678' },
-  { id: '3', name: 'Fatima Bello', phone: '+234 807 345 6789' },
-  { id: '4', name: 'Oluwaseun Adeyemi', phone: '+234 809 456 7890' },
-  { id: '5', name: 'Ngozi Eze', phone: '+234 802 567 8901' },
-];
-
-const mockContributions: Contribution[] = [
-  { id: 'c1', memberId: '1', amount: 50000, date: '2025-01-15', cycleNumber: 1, status: 'paid' },
-  { id: 'c2', memberId: '2', amount: 50000, date: '2025-01-15', cycleNumber: 1, status: 'paid' },
-  { id: 'c3', memberId: '3', amount: 50000, date: '2025-01-15', cycleNumber: 1, status: 'paid' },
-  { id: 'c4', memberId: '4', amount: 50000, date: '2025-01-15', cycleNumber: 1, status: 'pending' },
-  { id: 'c5', memberId: '5', amount: 50000, date: '2025-01-15', cycleNumber: 1, status: 'pending' },
-];
-
-const mockGroups: AjoGroup[] = [
-  {
-    id: 'g1',
-    name: 'Market Women Savings',
-    description: 'Weekly savings for Balogun market traders',
-    contributionAmount: 50000,
-    frequency: 'weekly',
-    members: mockMembers,
-    contributions: mockContributions,
-    payouts: [{ id: 'p1', memberId: '1', amount: 250000, date: '2025-01-22', cycleNumber: 1, status: 'completed' }],
-    currentCycle: 2,
-    totalCycles: 5,
-    startDate: '2025-01-15',
-    nextPayoutDate: '2025-01-29',
-    nextPayoutMemberId: '2',
-    createdAt: '2025-01-10',
-    color: '#10B981',
-  },
-  {
-    id: 'g2',
-    name: 'Office Friends Ajo',
-    description: 'Monthly contribution for work colleagues',
-    contributionAmount: 100000,
-    frequency: 'monthly',
-    members: mockMembers.slice(0, 4),
-    contributions: [],
-    payouts: [],
-    currentCycle: 1,
-    totalCycles: 4,
-    startDate: '2025-02-01',
-    nextPayoutDate: '2025-02-28',
-    nextPayoutMemberId: '1',
-    createdAt: '2025-01-20',
-    color: '#F59E0B',
-  },
-  {
-    id: 'g3',
-    name: 'Family Esusu',
-    description: 'Bi-weekly family savings circle',
-    contributionAmount: 25000,
-    frequency: 'biweekly',
-    members: mockMembers.slice(0, 3),
-    contributions: [],
-    payouts: [],
-    currentCycle: 1,
-    totalCycles: 3,
-    startDate: '2025-01-20',
-    nextPayoutDate: '2025-02-03',
-    nextPayoutMemberId: '1',
-    createdAt: '2025-01-18',
-    color: '#8B5CF6',
-  },
-];
-
-const mockActivities: Activity[] = [
-  {
-    id: 'a1',
-    type: 'contribution',
-    groupId: 'g1',
-    groupName: 'Market Women Savings',
-    memberId: '1',
-    memberName: 'Chioma Okonkwo',
-    amount: 50000,
-    date: '2025-01-28',
-    description: 'Chioma paid ₦50,000 contribution',
-  },
-  {
-    id: 'a2',
-    type: 'payout',
-    groupId: 'g1',
-    groupName: 'Market Women Savings',
-    memberId: '1',
-    memberName: 'Chioma Okonkwo',
-    amount: 250000,
-    date: '2025-01-22',
-    description: 'Chioma received ₦250,000 payout',
-  },
-  {
-    id: 'a3',
-    type: 'join',
-    groupId: 'g2',
-    groupName: 'Office Friends Ajo',
-    memberId: '4',
-    memberName: 'Oluwaseun Adeyemi',
-    date: '2025-01-21',
-    description: 'Oluwaseun joined the group',
-  },
-  {
-    id: 'a4',
-    type: 'create',
-    groupId: 'g3',
-    groupName: 'Family Esusu',
-    date: '2025-01-18',
-    description: 'You created Family Esusu',
-  },
-];
-
-const mockUser: User = {
-  id: 'u1',
-  name: 'Chioma Okonkwo',
-  phone: '+234 803 123 4567',
-  totalSaved: 350000,
-  totalReceived: 250000,
+// Initial empty state for new users
+const initialState = {
+  hasCompletedOnboarding: false,
+  user: null,
+  groups: [],
+  activities: [],
 };
 
 export const useAjoStore = create<AjoStore>()(
   persist(
     (set) => ({
-      user: mockUser,
-      groups: mockGroups,
-      activities: mockActivities,
+      ...initialState,
+
+      completeOnboarding: (user) =>
+        set({
+          hasCompletedOnboarding: true,
+          user,
+        }),
 
       setUser: (user) => set({ user }),
 
@@ -303,10 +198,12 @@ export const useAjoStore = create<AjoStore>()(
               },
               ...state.activities,
             ],
-            user: {
-              ...state.user,
-              totalSaved: state.user.totalSaved + contribution.amount,
-            },
+            user: state.user
+              ? {
+                  ...state.user,
+                  totalSaved: state.user.totalSaved + contribution.amount,
+                }
+              : null,
           };
         }),
 
@@ -348,10 +245,12 @@ export const useAjoStore = create<AjoStore>()(
               },
               ...state.activities,
             ],
-            user: {
-              ...state.user,
-              totalReceived: state.user.totalReceived + payout.amount,
-            },
+            user: state.user
+              ? {
+                  ...state.user,
+                  totalReceived: state.user.totalReceived + payout.amount,
+                }
+              : null,
           };
         }),
 
@@ -359,6 +258,8 @@ export const useAjoStore = create<AjoStore>()(
         set((state) => ({
           activities: [activity, ...state.activities],
         })),
+
+      resetStore: () => set(initialState),
     }),
     {
       name: 'ajo-storage',
