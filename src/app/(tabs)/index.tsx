@@ -12,6 +12,7 @@ import {
   Plus,
   RefreshCw,
   Banknote,
+  Settings,
 } from 'lucide-react-native';
 import Animated, { FadeInDown, FadeInRight } from 'react-native-reanimated';
 import {
@@ -41,6 +42,14 @@ export default function DashboardScreen() {
 
   const recentTransactions = todayTransactions.slice(0, 5);
 
+  // Dynamic greeting based on time of day
+  const getGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    return 'Good evening';
+  };
+
   const quickActions = [
     { icon: ArrowDownLeft, label: 'Withdrawal', color: '#10B981', type: 'withdrawal' },
     { icon: ArrowUpRight, label: 'Deposit', color: '#3B82F6', type: 'deposit' },
@@ -58,11 +67,19 @@ export default function DashboardScreen() {
             className="px-5 pt-4 pb-2 flex-row items-center justify-between"
           >
             <View>
-              <Text className="text-gray-400 text-sm">Good morning,</Text>
+              <Text className="text-gray-400 text-sm">{getGreeting()},</Text>
               <Text className="text-white text-xl font-bold">{agent?.name ?? 'Agent'}</Text>
             </View>
-            <View className="bg-[#10B981]/20 px-3 py-1 rounded-full">
-              <Text className="text-[#10B981] text-xs font-medium">Online</Text>
+            <View className="flex-row items-center gap-3">
+              <View className="bg-[#10B981]/20 px-3 py-1 rounded-full">
+                <Text className="text-[#10B981] text-xs font-medium">Online</Text>
+              </View>
+              <Pressable
+                onPress={() => router.push('/settings')}
+                className="w-10 h-10 rounded-full bg-white/10 items-center justify-center"
+              >
+                <Settings size={18} color="#9CA3AF" />
+              </Pressable>
             </View>
           </Animated.View>
 
