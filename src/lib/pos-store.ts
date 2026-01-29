@@ -119,13 +119,117 @@ export const generateReference = () => {
 // Get today's date string
 const getTodayString = () => new Date().toISOString().split('T')[0];
 
-// Initial state
+// Generate demo transactions for today
+const generateDemoTransactions = (): Transaction[] => {
+  const today = new Date();
+  const transactions: Transaction[] = [
+    {
+      id: 'demo1',
+      type: 'withdrawal',
+      amount: 20000,
+      fee: 200,
+      customerName: 'Adebayo Johnson',
+      customerPhone: '08031234567',
+      reference: 'POS12345ABC',
+      status: 'successful',
+      timestamp: new Date(today.getTime() - 30 * 60000).toISOString(), // 30 mins ago
+    },
+    {
+      id: 'demo2',
+      type: 'deposit',
+      amount: 50000,
+      fee: 100,
+      customerName: 'Chioma Okafor',
+      customerPhone: '08098765432',
+      reference: 'POS12346DEF',
+      status: 'successful',
+      timestamp: new Date(today.getTime() - 60 * 60000).toISOString(), // 1 hour ago
+    },
+    {
+      id: 'demo3',
+      type: 'transfer',
+      amount: 15000,
+      fee: 150,
+      customerName: 'Emeka Nwankwo',
+      customerPhone: '07012345678',
+      reference: 'POS12347GHI',
+      status: 'successful',
+      timestamp: new Date(today.getTime() - 90 * 60000).toISOString(), // 1.5 hours ago
+    },
+    {
+      id: 'demo4',
+      type: 'bills',
+      amount: 5000,
+      fee: 100,
+      customerName: 'Fatima Bello',
+      reference: 'POS12348JKL',
+      status: 'successful',
+      timestamp: new Date(today.getTime() - 120 * 60000).toISOString(), // 2 hours ago
+      note: 'DSTV Subscription',
+    },
+    {
+      id: 'demo5',
+      type: 'airtime',
+      amount: 2000,
+      fee: 50,
+      customerPhone: '09087654321',
+      reference: 'POS12349MNO',
+      status: 'successful',
+      timestamp: new Date(today.getTime() - 150 * 60000).toISOString(), // 2.5 hours ago
+    },
+    {
+      id: 'demo6',
+      type: 'withdrawal',
+      amount: 10000,
+      fee: 100,
+      customerName: 'Grace Adekunle',
+      reference: 'POS12350PQR',
+      status: 'successful',
+      timestamp: new Date(today.getTime() - 180 * 60000).toISOString(), // 3 hours ago
+    },
+  ];
+  return transactions;
+};
+
+// Demo agent profile
+const demoAgent: Agent = {
+  id: 'demo-agent',
+  name: 'Chidi Okonkwo',
+  businessName: "Chidi's POS Services",
+  phone: '08031234567',
+  location: 'Ikeja, Lagos',
+  terminalId: 'TID-2024-001',
+  bankPartner: 'First Bank',
+  floatBalance: 185000,
+  cashOnHand: 72000,
+  dailyTarget: 50000,
+};
+
+// Demo float reloads
+const demoFloatReloads: FloatReload[] = [
+  {
+    id: 'reload1',
+    amount: 100000,
+    source: 'bank',
+    sourceName: 'First Bank Ikeja',
+    timestamp: new Date(Date.now() - 24 * 60 * 60000).toISOString(), // Yesterday
+  },
+  {
+    id: 'reload2',
+    amount: 50000,
+    source: 'transfer',
+    sourceName: 'GTBank Transfer',
+    timestamp: new Date(Date.now() - 48 * 60 * 60000).toISOString(), // 2 days ago
+  },
+];
+
+// Initial state with demo data
 const initialState = {
-  hasCompletedOnboarding: false,
-  agent: null,
-  transactions: [],
-  floatReloads: [],
-  reconciliations: [],
+  hasCompletedOnboarding: true,
+  agent: demoAgent,
+  transactions: generateDemoTransactions(),
+  floatReloads: demoFloatReloads,
+  reconciliations: [] as DailyReconciliation[],
 };
 
 export const usePOSStore = create<POSStore>()(
