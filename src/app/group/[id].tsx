@@ -1,4 +1,4 @@
-import { View, Text, ScrollView, Pressable, Image } from 'react-native';
+import { View, Text, ScrollView, Pressable, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -9,16 +9,17 @@ import {
   Clock,
   CheckCircle,
   AlertCircle,
-  ChevronRight,
   Plus,
   Phone,
   Crown,
   Share2,
+  X,
 } from 'lucide-react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { useState } from 'react';
-import { useAjoStore, formatNaira, getFrequencyLabel } from '@/lib/store';
+import { useAjoStore, formatNaira, getFrequencyLabel, type Member } from '@/lib/store';
 import { cn } from '@/lib/cn';
+import * as Haptics from 'expo-haptics';
 
 type TabType = 'overview' | 'members' | 'contributions';
 
@@ -26,7 +27,12 @@ export default function GroupDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const groups = useAjoStore((s) => s.groups);
+  const addContribution = useAjoStore((s) => s.addContribution);
+  const updateContribution = useAjoStore((s) => s.updateContribution);
+
   const [activeTab, setActiveTab] = useState<TabType>('overview');
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [selectedMember, setSelectedMember] = useState<Member | null>(null);
 
   const group = groups.find((g) => g.id === id);
 
@@ -42,8 +48,14 @@ export default function GroupDetailScreen() {
   }
 
   const totalPoolAmount = group.contributionAmount * group.members.length;
-  const paidContributions = group.contributions.filter((c) => c.status === 'paid').length;
-  const pendingContributions = group.contributions.filter((c) => c.status === 'pending').length;
+
+  // Count contributions for current cycle
+  const currentCycleContributions = group.contributions.filter(
+    (c) => c.cycleNumber === group.currentCycle
+  );
+  const paidContributions = currentCycleContributions.filter((c) => c.status === 'paid').length;
+  const pendingCount = group.members.length - paidContributions;
+
   const nextPayoutMember = group.members.find((m) => m.id === group.nextPayoutMemberId);
 
   const tabs = [
@@ -60,6 +72,52 @@ export default function GroupDetailScreen() {
     isCurrent: index + 1 === group.currentCycle,
     isFuture: index + 1 > group.currentCycle,
   }));
+
+  // Check if member has paid for current cycle
+  const hasMemberPaid = (memberId: string) => {
+    return group.contributions.some(
+      (c) => c.memberId === memberId && c.cycleNumber === group.currentCycle && c.status === 'paid'
+    );
+  };
+
+  // Get contribution for member in current cycle
+  const getMemberContribution = (memberId: string) => {
+    return group.contributions.find(
+      (c) => c.memberId === memberId && c.cycleNumber === group.currentCycle
+    );
+  };
+
+  // Handle marking payment
+  const handleMarkAsPaid = (member: Member) => {
+    setSelectedMember(member);
+    setShowPaymentModal(true);
+  };
+
+  const confirmPayment = () => {
+    if (!selectedMember || !id) return;
+
+    const existingContribution = getMemberContribution(selectedMember.id);
+    const today = new Date().toISOString().split('T')[0];
+
+    if (existingContribution) {
+      // Update existing contribution
+      updateContribution(id, existingContribution.id, { status: 'paid', date: today });
+    } else {
+      // Create new contribution
+      addContribution(id, {
+        id: Math.random().toString(36).substring(2, 15),
+        memberId: selectedMember.id,
+        amount: group.contributionAmount,
+        date: today,
+        cycleNumber: group.currentCycle,
+        status: 'paid',
+      });
+    }
+
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    setShowPaymentModal(false);
+    setSelectedMember(null);
+  };
 
   return (
     <View className="flex-1 bg-[#0A0F1C]">
@@ -282,25 +340,32 @@ export default function GroupDetailScreen() {
                 </View>
                 <View className="flex-1 bg-[#F59E0B]/20 rounded-xl p-4">
                   <Clock size={20} color="#F59E0B" />
-                  <Text className="text-[#F59E0B] text-2xl font-bold mt-2">{pendingContributions}</Text>
+                  <Text className="text-[#F59E0B] text-2xl font-bold mt-2">{pendingCount}</Text>
                   <Text className="text-gray-400 text-xs">Pending</Text>
                 </View>
+              </View>
+
+              {/* Admin Instruction */}
+              <View className="bg-[#3B82F6]/20 border border-[#3B82F6]/30 rounded-xl p-3 mb-4">
+                <Text className="text-[#3B82F6] text-sm">
+                  Tap on a pending member to mark their payment as received
+                </Text>
               </View>
 
               <Text className="text-white text-lg font-semibold mb-3">Cycle {group.currentCycle} Contributions</Text>
               <View className="bg-[#1A1F2E] rounded-xl overflow-hidden">
                 {group.members.map((member, index) => {
-                  const contribution = group.contributions.find(
-                    (c) => c.memberId === member.id && c.cycleNumber === group.currentCycle
-                  );
-                  const status = contribution?.status || 'pending';
+                  const contribution = getMemberContribution(member.id);
+                  const isPaid = contribution?.status === 'paid';
 
                   return (
-                    <View
+                    <Pressable
                       key={member.id}
+                      onPress={() => !isPaid && handleMarkAsPaid(member)}
                       className={cn(
                         "flex-row items-center p-4",
-                        index !== group.members.length - 1 && "border-b border-white/5"
+                        index !== group.members.length - 1 && "border-b border-white/5",
+                        !isPaid && "active:bg-white/5"
                       )}
                     >
                       <View
@@ -314,30 +379,23 @@ export default function GroupDetailScreen() {
                       <View className="flex-1">
                         <Text className="text-white font-medium">{member.name}</Text>
                         <Text className="text-gray-400 text-xs">
-                          {contribution?.date || 'Not yet paid'}
+                          {isPaid ? `Paid on ${contribution?.date}` : 'Tap to mark as paid'}
                         </Text>
                       </View>
-                      {status === 'paid' && (
-                        <View className="flex-row items-center">
+                      {isPaid ? (
+                        <View className="flex-row items-center bg-[#10B981]/20 px-3 py-2 rounded-full">
                           <CheckCircle size={16} color="#10B981" />
                           <Text className="text-[#10B981] font-medium ml-2">
                             {formatNaira(group.contributionAmount)}
                           </Text>
                         </View>
-                      )}
-                      {status === 'pending' && (
-                        <View className="flex-row items-center">
+                      ) : (
+                        <View className="flex-row items-center bg-[#F59E0B]/20 px-3 py-2 rounded-full">
                           <Clock size={16} color="#F59E0B" />
                           <Text className="text-[#F59E0B] font-medium ml-2">Pending</Text>
                         </View>
                       )}
-                      {status === 'late' && (
-                        <View className="flex-row items-center">
-                          <AlertCircle size={16} color="#EF4444" />
-                          <Text className="text-[#EF4444] font-medium ml-2">Late</Text>
-                        </View>
-                      )}
-                    </View>
+                    </Pressable>
                   );
                 })}
               </View>
@@ -345,6 +403,59 @@ export default function GroupDetailScreen() {
           )}
         </ScrollView>
       </SafeAreaView>
+
+      {/* Payment Confirmation Modal */}
+      <Modal
+        visible={showPaymentModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowPaymentModal(false)}
+      >
+        <View className="flex-1 bg-black/70 justify-center items-center px-5">
+          <View className="bg-[#1A1F2E] rounded-2xl p-6 w-full max-w-sm">
+            {/* Close Button */}
+            <Pressable
+              onPress={() => setShowPaymentModal(false)}
+              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 items-center justify-center"
+            >
+              <X size={18} color="#9CA3AF" />
+            </Pressable>
+
+            {/* Icon */}
+            <View className="w-16 h-16 rounded-full bg-[#10B981]/20 items-center justify-center self-center mb-4">
+              <CheckCircle size={32} color="#10B981" />
+            </View>
+
+            {/* Content */}
+            <Text className="text-white text-xl font-bold text-center mb-2">
+              Confirm Payment
+            </Text>
+            <Text className="text-gray-400 text-center mb-6">
+              Mark {selectedMember?.name}'s contribution of{' '}
+              <Text className="text-white font-semibold">
+                {formatNaira(group.contributionAmount)}
+              </Text>{' '}
+              as paid?
+            </Text>
+
+            {/* Buttons */}
+            <View className="flex-row gap-3">
+              <Pressable
+                onPress={() => setShowPaymentModal(false)}
+                className="flex-1 py-3 rounded-xl bg-white/10"
+              >
+                <Text className="text-white text-center font-semibold">Cancel</Text>
+              </Pressable>
+              <Pressable
+                onPress={confirmPayment}
+                className="flex-1 py-3 rounded-xl bg-[#10B981]"
+              >
+                <Text className="text-white text-center font-semibold">Confirm</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
